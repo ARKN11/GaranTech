@@ -10,7 +10,7 @@
 3. Domain
 4. Infrastructure
 
-پایگاه داده **PostgreSQL** یک مخزن داده خارج از این چهار لایه است.
+پایگاه داده **SQLite** یک مخزن داده خارج از این چهار لایه است.
 
 ## ۲. نمودار لایه‌ها و وابستگی‌ها
 
@@ -20,7 +20,7 @@ flowchart TB
     A["Application Layer<br/>Use Cases / Application Services"]
     D["Domain Layer<br/>Entities / Business Rules / Policies"]
     I["Infrastructure Layer<br/>Repository Implementations / DB Access"]
-    DB[("PostgreSQL Database")]
+    DB[("SQLite Database")]
 
     P -->|"فراخوانی مورد کاربرد"| A
     A -->|"استفاده از قواعد کسب‌وکار"| D
@@ -99,7 +99,7 @@ flowchart TB
 - جزئیات FastAPI یا فریم‌ورک وب
 - HTTP و ساختار Request/Response
 - SQLAlchemy یا ORM مشخص
-- جزئیات PostgreSQL، SQL یا DBMS مشخص
+- جزئیات SQLite، SQL یا DBMS مشخص
 
 ### ۳.۴. Infrastructure Layer
 
@@ -159,7 +159,7 @@ flowchart TB
 ## ۷. فناوری‌های منتخب و مرز وابستگی
 
 - FastAPI در لایه Presentation برای ارائه API استفاده می‌شود؛ Domain نباید FastAPI را import کند یا به مدل‌های HTTP آن وابسته شود.
-- PostgreSQL در Infrastructure از طریق Repositoryها و لایه دسترسی داده استفاده می‌شود؛ Domain نباید به PostgreSQL یا ORM وابسته باشد.
+- SQLite در Infrastructure از طریق Repositoryها و لایه دسترسی داده استفاده می‌شود؛ Domain نباید به SQLite یا ORM وابسته باشد. PRAGMA foreign_keys = ON باید برای هر اتصال فعال شود.
 - ORM و ابزار Migration هنوز انتخاب نشده‌اند.
 
 ## ۸. تصمیم‌های مرتبط
