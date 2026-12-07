@@ -5,7 +5,7 @@ A responsive, Persian RTL customer interface for submitting a mobile or laptop r
 ## Requirements
 
 - Python 3 (for the static development server)
-- Node.js 18+ (for the validation tests)
+- Node.js 18+ (for the tests)
 - No frontend framework or runtime package dependencies
 
 ## Run locally
@@ -29,32 +29,37 @@ From the `frontend` directory:
 npm test
 ```
 
-The tests cover required fields, supported device types, Persian/Arabic digits in phone numbers, optional fields, and the request payload shape.
+On PowerShell, if the execution policy blocks `npm.ps1`, use:
 
-## API integration
-
-The API adapter is isolated in `src/api.js`; configuration is in `src/config.js`.
-
-- Default: `API_MODE = "mock"`. A short simulated delay returns a mock response with the contract fields `message`, `tracking_code`, `status`, and `created_at`.
-- Real API: set `API_MODE = "real"` and configure `API_BASE_URL` in `src/config.js`. The adapter sends JSON to `POST /api/v1/requests`.
-
-The request body follows the Feature 01 contract exactly:
-
-```json
-{
-  "full_name": "Ali Ahmadi",
-  "phone_number": "09123456789",
-  "device": {
-    "device_type": "LAPTOP",
-    "brand": "Lenovo",
-    "model": "ThinkPad T14",
-    "serial_number": "ABC123456"
-  },
-  "problem_description": "The laptop does not turn on."
-}
+```powershell
+npm.cmd test
 ```
 
-The API server must allow the frontend origin through CORS when the frontend and backend use different origins. The UI handles HTTP 422, 409, other server errors, and network failures. FastAPI validation error arrays are mapped to field-level messages when their locations match the contract fields.
+The automated tests cover required fields, supported device types, Persian/Arabic digits, optional values, payload shape, the HTTP 201 response contract, field-level 422 errors, generic 409 handling, HTTP 500, and network failures.
+
+## API configuration
+
+Configuration is isolated in `src/config.js`:
+
+- `API_MODE = "mock"` keeps Mock Mode enabled by default.
+- `API_MODE = "real"` enables the real API adapter when integration is approved.
+- `API_BASE_URL` is configurable and currently defaults to `http://localhost:8067`.
+- The request endpoint is `/api/v1/requests`.
+
+The adapter sends the Feature 01 payload as JSON and expects HTTP 201 with `message`, `tracking_code`, `status`, and `created_at`. It handles 422 field validation errors, a cause-neutral 409 conflict, HTTP 500, other server errors, network failures, and malformed success responses.
+
+The API server must allow the frontend origin through CORS when the frontend and backend use different origins. Real API mode remains disabled until the backend endpoint and CORS configuration are ready.
+
+## Manual browser verification
+
+The static server successfully served the page and its JavaScript/CSS assets. Interactive browser checks are still pending:
+
+- Valid mobile and laptop submissions
+- Required-field validation
+- Server-side errors on optional `brand` and `serial_number`
+- Loading state and duplicate-submission prevention
+- Success panel and new-request reset
+- Error states for 422, 409, 500, and network failure
 
 ## Scope
 
