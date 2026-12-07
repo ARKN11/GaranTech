@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy.exc import IntegrityError
@@ -24,8 +24,8 @@ def add_request(session, customer, device, code="GT-TEST-001", status="REGISTERE
     obj = RepairRequest(
         customer_id=customer.customer_id, device_id=device.device_id,
         tracking_code=code, initial_description="Device does not turn on.",
-        current_status=status, submitted_at=datetime.now(timezone.utc),
-        updated_at=datetime.now(timezone.utc),
+        current_status=status, submitted_at=datetime.now(UTC),
+        updated_at=datetime.now(UTC),
     )
     session.add(obj)
     session.flush()
@@ -53,7 +53,7 @@ def test_tracking_code_must_be_unique(session):
     session.add(RepairRequest(
         customer_id=customer.customer_id, device_id=device.device_id,
         tracking_code="GT-DUPLICATE", initial_description="Another issue",
-        submitted_at=datetime.now(timezone.utc), updated_at=datetime.now(timezone.utc),
+        submitted_at=datetime.now(UTC), updated_at=datetime.now(UTC),
     ))
     with pytest.raises(IntegrityError):
         session.flush()
@@ -94,8 +94,8 @@ def test_invalid_request_status_is_rejected(session):
     session.add(RepairRequest(
         customer_id=customer.customer_id, device_id=device.device_id,
         tracking_code="GT-BAD-STATUS", initial_description="Problem",
-        current_status="APPROVED", submitted_at=datetime.now(timezone.utc),
-        updated_at=datetime.now(timezone.utc),
+        current_status="APPROVED", submitted_at=datetime.now(UTC),
+        updated_at=datetime.now(UTC),
     ))
     with pytest.raises(IntegrityError):
         session.flush()
@@ -108,7 +108,7 @@ def test_device_must_belong_to_same_customer_as_request(session):
     session.add(RepairRequest(
         customer_id=customer_b.customer_id, device_id=device_a.device_id,
         tracking_code="GT-WRONG-OWNER", initial_description="Problem",
-        submitted_at=datetime.now(timezone.utc), updated_at=datetime.now(timezone.utc),
+        submitted_at=datetime.now(UTC), updated_at=datetime.now(UTC),
     ))
     with pytest.raises(IntegrityError):
         session.flush()
@@ -124,8 +124,8 @@ def test_cancelled_status_requires_cancelled_at(session):
     session.add(RepairRequest(
         customer_id=customer.customer_id, device_id=device.device_id,
         tracking_code="GT-CANCEL-NO-DATE", initial_description="Problem",
-        current_status="CANCELLED", submitted_at=datetime.now(timezone.utc),
-        updated_at=datetime.now(timezone.utc),
+        current_status="CANCELLED", submitted_at=datetime.now(UTC),
+        updated_at=datetime.now(UTC),
     ))
     with pytest.raises(IntegrityError):
         session.flush()

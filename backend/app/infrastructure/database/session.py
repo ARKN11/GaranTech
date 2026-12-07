@@ -26,7 +26,7 @@ def make_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
-def get_session(factory: sessionmaker[Session]) -> Generator[Session, None, None]:
+def get_session(factory: sessionmaker[Session]) -> Generator[Session]:
     """Yield a session; Backend may wrap this in its FastAPI dependency."""
     with factory() as session:
         yield session
