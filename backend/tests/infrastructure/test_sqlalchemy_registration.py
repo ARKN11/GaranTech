@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -36,7 +37,7 @@ def database_client(
         engine.dispose()
 
 
-def _valid_payload() -> dict[str, object]:
+def _valid_payload() -> dict[str, Any]:
     return {
         "full_name": "Ali Ahmadi",
         "phone_number": "09123456789",
@@ -50,7 +51,7 @@ def _valid_payload() -> dict[str, object]:
     }
 
 
-def _count(session_factory: sessionmaker[Session], model: type[Base]) -> int:
+def _count(session_factory: sessionmaker[Session], model: Any) -> int:
     with session_factory() as session:
         return session.scalar(select(func.count()).select_from(model)) or 0
 
@@ -97,7 +98,7 @@ def test_device_conflict_does_not_create_another_request(
     client, session_factory = database_client
     first = client.post("/api/v1/requests", json=_valid_payload())
     conflicting_payload = _valid_payload()
-    conflicting_payload["device"]["model"] = "ThinkPad X1"  # type: ignore[index]
+    conflicting_payload["device"]["model"] = "ThinkPad X1"
     second = client.post("/api/v1/requests", json=conflicting_payload)
 
     assert first.status_code == 201

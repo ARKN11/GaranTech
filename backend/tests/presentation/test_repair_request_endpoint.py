@@ -2,6 +2,7 @@ from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
 
 from app.application.dto.repair_request import (
     RegisterRepairRequestCommand,
@@ -10,8 +11,13 @@ from app.application.dto.repair_request import (
 from app.application.errors import DeviceConflictError
 from app.application.use_cases.register_repair_request import RegisterRepairRequest
 from app.domain.enums import DeviceCategory, RepairRequestStatus
+from app.infrastructure.database.session import make_engine, make_session_factory
+from app.infrastructure.database.unit_of_work import SqlAlchemyUnitOfWork
 from app.main import app
-from app.presentation.api.dependencies import get_register_repair_request
+from app.presentation.api.dependencies import (
+    get_register_repair_request,
+    get_unit_of_work_factory,
+)
 
 
 class StubRegisterRepairRequest:
@@ -110,13 +116,25 @@ def test_register_repair_request_maps_device_conflict_to_409() -> None:
     assert response.json() == {"detail": "Resource conflict."}
 
 
-def test_register_repair_request_is_unavailable_without_database() -> None:
-    response = TestClient(app).post(
-        "/api/v1/requests",
-        json=valid_payload(),
+def test_register_repair_request_returns_503_when_database_is_unavailable(
+    tmp_path,
+) -> None:
+    missing_database = tmp_path / "missing-directory" / "unavailable.db"
+    engine = make_engine(f"sqlite:///{missing_database.as_posix()}")
+    session_factory = make_session_factory(engine)
+    app.dependency_overrides[get_unit_of_work_factory] = (
+        lambda: lambda: SqlAlchemyUnitOfWork(session_factory)
     )
+    try:
+        response = TestClient(app).post(
+            "/api/v1/requests",
+            json=valid_payload(),
+        )
+    finally:
+        app.dependency_overrides.clear()
+        engine.dispose()
 
     assert response.status_code == 503
     assert response.json() == {
-        "detail": "Repair request registration is temporarily unavailable."
+        "detail": "Database service is temporarily unavailable."
     }
