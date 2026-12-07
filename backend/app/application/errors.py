@@ -18,5 +18,9 @@ class DeviceConflictError(ResourceConflictError):
     """Raised when an existing device has conflicting information."""
 
 
+class TrackingCodeConflictError(ResourceConflictError):
+    """Raised when a generated tracking code already exists in storage."""
+
+
 class TrackingCodeGenerationError(ApplicationError):
     """Raised when a unique tracking code cannot be generated."""

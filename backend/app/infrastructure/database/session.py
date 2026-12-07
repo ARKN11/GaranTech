@@ -1,4 +1,5 @@
 from collections.abc import Generator
+from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
@@ -26,7 +27,13 @@ def make_session_factory(engine: Engine) -> sessionmaker[Session]:
     return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 
+@lru_cache(maxsize=1)
+def get_session_factory() -> sessionmaker[Session]:
+    """Return the process-wide session factory for the configured database."""
+    return make_session_factory(make_engine())
+
+
 def get_session(factory: sessionmaker[Session]) -> Generator[Session]:
-    """Yield a session; Backend may wrap this in its FastAPI dependency."""
+    """Yield a session for lightweight request-scoped integrations."""
     with factory() as session:
         yield session

@@ -8,6 +8,8 @@ from app.application.dto.repair_request import (
 from app.application.errors import (
     DeviceConflictError,
     InvalidPhoneNumberError,
+    TrackingCodeConflictError,
+    TrackingCodeGenerationError,
 )
 from app.application.ports.unit_of_work import UnitOfWork
 from app.domain.entities.customer import Customer
@@ -20,6 +22,8 @@ from app.domain.value_objects.tracking_code import generate_tracking_code
 
 class RegisterRepairRequest:
     """Register a repair request without depending on HTTP or persistence details."""
+
+    MAX_TRACKING_CODE_ATTEMPTS = 3
 
     def __init__(
         self,
@@ -41,6 +45,22 @@ class RegisterRepairRequest:
         except ValueError as exc:
             raise InvalidPhoneNumberError("Invalid phone number.") from exc
 
+        for attempt in range(self.MAX_TRACKING_CODE_ATTEMPTS):
+            try:
+                return self._execute_once(command, phone_number)
+            except TrackingCodeConflictError as exc:
+                if attempt == self.MAX_TRACKING_CODE_ATTEMPTS - 1:
+                    raise TrackingCodeGenerationError(
+                        "Could not generate a unique tracking code."
+                    ) from exc
+
+        raise TrackingCodeGenerationError("Could not generate a unique tracking code.")
+
+    def _execute_once(
+        self,
+        command: RegisterRepairRequestCommand,
+        phone_number: str,
+    ) -> RegisterRepairRequestResult:
         with self._unit_of_work_factory() as unit_of_work:
             now = self._clock()
 
