@@ -40,7 +40,7 @@
 | Database Access / ORM | هنوز انتخاب نشده است |
 | Frontend Framework | هنوز انتخاب نشده است |
 
-انتخاب FastAPI و SQLite برای MVP انتخاب شده‌اند؛ انتخاب ORM، درایور پایگاه داده، ابزار Migration، فناوری فرانت‌اند و روش استقرار به تصمیم‌های بعدی تیم موکول می‌شود.
+FastAPI و SQLite برای MVP انتخاب شده‌اند؛ انتخاب ORM، درایور پایگاه داده، ابزار Migration، فناوری فرانت‌اند و روش استقرار به تصمیم‌های بعدی تیم موکول می‌شود.
 
 ## مستندات پروژه
 
@@ -61,6 +61,7 @@
 11. [سناریوی سرتاسری و سناریوی خطا (End-to-End User Story & Error Case)](docs/design/end-to-end-scenario.md)
 12. [قراردادهای Feature](docs/features/README.md)
 13. [سناریوهای پذیرش Gherkin](features/)
+   - [نمودار زمینه سامانه](docs/design/architecture/system-context.md)
    - [نمودار زمینه سامانه](docs/design/architecture/system-context.md)
    - [نمودار کانتینرها](docs/design/architecture/container-diagram.md)
    - [نمودار مؤلفه‌ها](docs/design/architecture/component-diagram.md)
