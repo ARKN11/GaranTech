@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.application.errors import (
+    InvalidPhoneNumberError,
     ResourceConflictError,
     ResourceNotFoundError,
 )
@@ -18,6 +19,11 @@ exception_test_app.add_exception_handler(
 )
 
 exception_test_app.add_exception_handler(
+    InvalidPhoneNumberError,
+    application_error_handler,
+)
+
+exception_test_app.add_exception_handler(
     ResourceConflictError,
     application_error_handler,
 )
@@ -26,6 +32,11 @@ exception_test_app.add_exception_handler(
     ResourceNotFoundError,
     application_error_handler,
 )
+
+
+@exception_test_app.get("/test-invalid-phone")
+def invalid_phone_endpoint() -> None:
+    raise InvalidPhoneNumberError()
 
 
 @exception_test_app.get("/test-conflict")
@@ -47,6 +58,13 @@ client = TestClient(
     exception_test_app,
     raise_server_exceptions=False,
 )
+
+
+def test_invalid_phone_number_returns_422() -> None:
+    response = client.get("/test-invalid-phone")
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Invalid phone number."}
 
 
 def test_application_conflict_returns_409() -> None:

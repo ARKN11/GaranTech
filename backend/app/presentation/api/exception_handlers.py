@@ -4,6 +4,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from app.application.errors import (
+    InvalidPhoneNumberError,
     ResourceConflictError,
     ResourceNotFoundError,
 )
@@ -15,7 +16,11 @@ async def application_error_handler(
     request: Request,
     exc: Exception,
 ) -> JSONResponse:
-    if isinstance(exc, ResourceNotFoundError):
+    if isinstance(exc, InvalidPhoneNumberError):
+        status_code = 422
+        message = "Invalid phone number."
+
+    elif isinstance(exc, ResourceNotFoundError):
         status_code = 404
         message = "Resource not found."
 
