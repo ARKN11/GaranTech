@@ -7,7 +7,15 @@ const formAlert = document.querySelector("#form-alert");
 const successPanel = document.querySelector("#success-panel");
 const description = document.querySelector("#problem_description");
 const descriptionCount = document.querySelector("#description-count");
-const fieldNames = ["full_name", "phone_number", "device_type", "model", "problem_description"];
+const fieldNames = [
+  "full_name",
+  "phone_number",
+  "device_type",
+  "brand",
+  "model",
+  "serial_number",
+  "problem_description",
+];
 let submitting = false;
 
 function showAlert(message) {
@@ -45,16 +53,22 @@ function setLoading(loading) {
   submitButton.disabled = loading;
   submitButton.classList.toggle("is-loading", loading);
   submitButton.setAttribute("aria-busy", String(loading));
-  submitButton.querySelector(".button-label").textContent = loading ? "در حال ثبت درخواست..." : "ثبت درخواست و دریافت کد پیگیری";
+  submitButton.querySelector(".button-label").textContent = loading
+    ? "در حال ثبت درخواست..."
+    : "ثبت درخواست و دریافت کد پیگیری";
 }
 
 function formatDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("fa-IR", { dateStyle: "long", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat("fa-IR", {
+    dateStyle: "long",
+    timeStyle: "short",
+  }).format(date);
 }
 
 function showSuccess(result) {
+  document.querySelector("#response-message").textContent = result.message;
   document.querySelector("#tracking-code").textContent = result.tracking_code;
   document.querySelector("#request-status").textContent = result.status;
   document.querySelector("#created-at").textContent = formatDate(result.created_at);
@@ -71,13 +85,14 @@ function showApiError(error) {
     return;
   }
   if (error instanceof ApiError && error.kind === "conflict") {
-    const serial = form.elements.namedItem("serial_number");
-    serial.setAttribute("aria-invalid", "true");
-    showAlert(`${error.message} در صورت نیاز شماره سریال را اصلاح کنید یا آن را خالی بگذارید.`);
-    serial.focus();
+    showAlert(error.message);
     return;
   }
-  showAlert(error instanceof ApiError ? error.message : "خطای پیش‌بینی‌نشده‌ای رخ داد. دوباره تلاش کنید.");
+  showAlert(
+    error instanceof ApiError
+      ? error.message
+      : "خطای پیش‌بینی‌نشده‌ای رخ داد. دوباره تلاش کنید.",
+  );
 }
 
 for (const name of fieldNames) {
