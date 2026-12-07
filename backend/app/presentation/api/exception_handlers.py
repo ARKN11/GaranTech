@@ -1,0 +1,48 @@
+import logging
+
+from fastapi import Request
+from fastapi.responses import JSONResponse
+
+from app.application.errors import (
+    ResourceConflictError,
+    ResourceNotFoundError,
+)
+
+logger = logging.getLogger(__name__)
+
+
+async def application_error_handler(
+    request: Request,
+    exc: Exception,
+) -> JSONResponse:
+    if isinstance(exc, ResourceNotFoundError):
+        status_code = 404
+        message = "Resource not found."
+
+    elif isinstance(exc, ResourceConflictError):
+        status_code = 409
+        message = "Resource conflict."
+
+    else:
+        status_code = 400
+        message = "Application error."
+
+    return JSONResponse(
+        status_code=status_code,
+        content={"detail": message},
+    )
+
+
+async def unexpected_error_handler(
+    request: Request,
+    exc: Exception,
+) -> JSONResponse:
+    logger.exception(
+        "Unexpected application error",
+        exc_info=exc,
+    )
+
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error."},
+    )
