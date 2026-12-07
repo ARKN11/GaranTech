@@ -1,83 +1,106 @@
 # تحویل بخش Database — Feature 01 (GaranTech)
 
-این بسته بر اساس `docs/design/data-model.md`، قرارداد `docs/features/feature-01-submit-repair-request.md` و تصمیم SQLite برای MVP آماده شده است. نام ستون‌ها مطابق پیام هماهنگی تیم است: `category`، `initial_description` و `current_status`.
+این بسته بر اساس `docs/design/data-model.md`، قرارداد `docs/features/feature-01-submit-repair-request.md` و تصمیم SQLite برای MVP آماده شده است. نام ستون‌ها مطابق قرارداد Backend است: `category`، `initial_description` و `current_status`.
 
 ## محتویات
 
-- `backend/app/db/base.py`: کلاس پایه SQLAlchemy 2
-- `backend/app/db/models.py`: مدل‌های Customer، Device و RepairRequest
-- `backend/app/db/session.py`: ساخت Engine و فعال‌سازی Foreign Key در هر اتصال SQLite
+- `backend/app/infrastructure/database/base.py`: کلاس پایه SQLAlchemy 2
+- `backend/app/infrastructure/database/models.py`: مدل‌های Customer، Device و RepairRequest
+- `backend/app/infrastructure/database/session.py`: ساخت Engine و فعال‌سازی Foreign Key در هر اتصال SQLite
 - `backend/alembic/`: تنظیمات و Migration اولیه
-- `backend/tests/`: تست Constraintها و روابط
-- `backend/requirements-database.txt`: وابستگی‌ها
+- `backend/tests/`: تست Constraintها و Migration
+- `backend/requirements-database.txt`: وابستگی‌های مستقل بخش Database
 
-## نصب و اجرا در ویندوز PowerShell
+## نصب وابستگی‌ها
 
-از پوشه `backend` اجرا کن:
+برای اجرای مستقل همین PR، از پوشه `backend` اجرا کن:
 
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-py -m pip install -r requirements-database.txt
+```bash
+python -m pip install -r requirements-database.txt
 ```
 
-ساخت دیتابیس از صفر با Migration:
+پس از ادغام Backend Bootstrap و استفاده از `pyproject.toml` مشترک پروژه، روش پیشنهادی نصب و همگام‌سازی محیط این است:
 
-```powershell
-alembic upgrade head
+```bash
+uv sync --dev
 ```
 
-اجرای تست‌ها:
+## ساخت دیتابیس و اجرای Migration
 
-```powershell
+تمام دستورات زیر باید از پوشه `backend` اجرا شوند. Migration فعلی برای دیتابیس خالی طراحی شده است:
+
+```bash
+uv run alembic upgrade head
+uv run alembic current
+```
+
+برای اجرای مستقل با نصب pip نیز می‌توان از `alembic upgrade head` و `alembic current` استفاده کرد.
+
+## اجرای تست‌ها
+
+```bash
+uv run pytest -q
+```
+
+در نصب مستقل pip:
+
+```bash
 pytest -q
 ```
 
-بررسی Migration فعلی:
+تست‌ها هم Constraintهای ORM/SQLite و هم اجرای واقعی Alembic Migration روی یک دیتابیس موقت را بررسی می‌کنند.
 
-```powershell
-alembic current
+## تنظیمات
+
+برنامه و Alembic هر دو از `DATABASE_URL` در Settings مشترک استفاده می‌کنند. مقدار پیش‌فرض:
+
+```env
+DATABASE_URL=sqlite:///./garantech.db
 ```
 
-برای ساخت فایل دیتابیس در مسیر دیگری، متغیر `DATABASE_URL` را قبل از اجرای Alembic تنظیم کن. نمونه:
+مسیر نسبی SQLite نسبت به پوشه کاری زمان اجرای دستور تفسیر می‌شود؛ بنابراین اجرای دستورات از پوشه `backend` باعث می‌شود فایل دیتابیس در همان پوشه ساخته شود.
 
-```powershell
-$env:DATABASE_URL = "sqlite:///./garantech_dev.db"
-alembic upgrade head
-```
+تنظیمات CORS نیز در Settings تعریف شده‌اند و مقدار پیش‌فرض آن‌ها برای Frontend محلی شامل این دو Origin است:
+
+- `http://localhost:5173`
+- `http://127.0.0.1:5173`
+
+برای محیط‌های دیگر، `CORS_ORIGINS` را به‌صورت JSON list در متغیر محیطی یا فایل `.env` تنظیم کن.
 
 ## استفاده از مدل‌ها در Backend
 
-از ریشه پوشه `backend`، مسیر import به شکل زیر است:
+Importها از ریشه پوشه `backend`:
 
 ```python
-from app.db.models import Customer, Device, RepairRequest
-from app.db.session import make_engine, make_session_factory
+from app.infrastructure.database.models import Customer, Device, RepairRequest
+from app.infrastructure.database.session import make_engine, make_session_factory
 
 engine = make_engine()
 SessionLocal = make_session_factory(engine)
 ```
 
-Backend مسئول منطق Repository، نرمال‌سازی شماره تلفن به E.164، تولید tracking_code تصادفی امن، deduplication و تراکنش ثبت درخواست است. این بسته صرفاً ستون `phone_number` را به‌صورت رشته ذخیره و یکتایی آن را اعمال می‌کند؛ اعتبارسنجی/نرمال‌سازی E.164 باید پیش از درج در Backend انجام شود.
+Backend مسئول Repositoryها، نرمال‌سازی شماره تلفن به E.164، تولید tracking_code تصادفی امن، deduplication و مدیریت تراکنش ثبت درخواست است. این بسته صرفاً ساختار ذخیره‌سازی و Constraintهای دیتابیس را فراهم می‌کند.
 
-## تصمیم‌های فیزیکی
+## تصمیم‌های فیزیکی و یکپارچگی
 
 - شناسه‌ها: `INTEGER PRIMARY KEY` با autoincrement در SQLite.
-- زمان‌ها: `DateTime(timezone=True)` در مدل و مقدار پیش‌فرض UTC در Python. SQLite نوع timezone-aware بومی ندارد؛ در خواندن/نوشتن با SQLite باید رفتار timezone در لایه برنامه به UTC تفسیر/نرمال شود.
-- شماره تلفن: ستون `TEXT` و ذخیره رشته E.164؛ UNIQUE.
+- شماره تلفن: ستون `TEXT`، ذخیره رشته E.164 و دارای قید UNIQUE.
 - `brand`، `serial_number`، `cancelled_at` و `cancellation_reason` nullable هستند.
-- وضعیت‌های مجاز از Data Model گرفته شده‌اند: REGISTERED، RECEIVED، INSPECTED، AWAITING_CUSTOMER_DECISION، READY_FOR_REPAIR، IN_REPAIR، COMPLETED، CANCELLED. مقدار پیش‌فرض REGISTERED است.
-- وضعیت CANCELLED نیازمند `cancelled_at` است؛ این قید از IC-17 مدل داده پیروی می‌کند.
+- وضعیت‌های مجاز: REGISTERED، RECEIVED، INSPECTED، AWAITING_CUSTOMER_DECISION، READY_FOR_REPAIR، IN_REPAIR، COMPLETED و CANCELLED.
+- وضعیت CANCELLED نیازمند `cancelled_at` است.
 - قید مرکب `(device_id, customer_id)` تضمین می‌کند Device ارجاع‌شده متعلق به همان Customer درخواست باشد.
-- ایندکس یکتای جزئی `(customer_id, serial_number) WHERE serial_number IS NOT NULL` چند NULL را مجاز می‌گذارد.
+- ایندکس یکتای جزئی `(customer_id, serial_number) WHERE serial_number IS NOT NULL` چند مقدار NULL را مجاز می‌گذارد.
+- فعال‌سازی Foreign Key در SQLite هم در Engine برنامه و هم در اتصال Alembic انجام می‌شود.
+
+SQLite نوع timezone-aware بومی ندارد؛ ممکن است مقدار `DateTime(timezone=True)` پس از خواندن از SQLite بدون tzinfo برگردد. Repository هنگام تبدیل ORM به Domain باید چنین مقادیری را UTC تفسیر کند و در ورودی‌ها نیز datetimeهای UTC-aware بگیرد.
 
 ## نکات Integration
 
-1. پیش از ادغام، Backend باید همین نام ستون‌ها را در Repository استفاده کند. نام فیلدهای API مثل `device_type` و `problem_description` می‌توانند در Schema/API به `category` و `initial_description` map شوند.
-2. این Migration برای دیتابیس خالی است. اگر قبلاً فایل SQLite با جدول‌های قدیمی ساخته شده، آن را با این Migration روی همان فایل اجرا نکن؛ ابتدا از دیتابیس قبلی backup بگیر و یک فایل دیتابیس توسعه‌ای جدید بساز یا Migration تبدیل جداگانه بنویس.
-3. چون پروژه فعلاً اسکلت Backend نداشت، این بسته ساختار پیشنهادی `backend/app/db` را مستقل آماده کرده است. قبل از ادغام در شاخه اصلی، Backend باید آن را در ساختار نهایی اپلیکیشن خود جای‌گذاری کند.
-4. ORM modelها و Migration هر دو در این بسته نگهداری می‌شوند؛ پس از تغییر مدل‌ها، Migration جدید با `alembic revision --autogenerate -m "..."` ساخته و بازبینی شود.
-5. در SQLite، فعال‌سازی FK فقط با تنظیمات مدل کافی نیست؛ `session.py` و `alembic/env.py` آن را برای هر اتصال فعال می‌کنند.
+1. نام فیلدهای API مثل `device_type` و `problem_description` در Repository به ستون‌های `category` و `initial_description` نگاشت می‌شوند.
+2. Migration برای دیتابیس خالی است. اگر فایل SQLite قدیمی با ساختار متفاوت وجود دارد، قبل از اجرای Migration از آن Backup بگیر و از دیتابیس توسعه‌ای جدید استفاده کن یا Migration تبدیل جداگانه بنویس.
+3. Repository و Unit of Work در مسئولیت لایه Backend هستند و در این بسته پیاده‌سازی نشده‌اند.
+4. پس از تغییر مدل‌ها، Migration جدید با `alembic revision --autogenerate -m "..."` ساخته و حتماً بازبینی شود.
+5. عملیات ایجاد/بازیابی Customer، Device و ایجاد RepairRequest باید در یک تراکنش اتمیک انجام شود.
 
 ## خارج از محدوده این تحویل
 
