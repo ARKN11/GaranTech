@@ -2,7 +2,6 @@ import logging
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import SQLAlchemyError
 
 from app.application.errors import (
     InvalidPhoneNumberError,
@@ -46,7 +45,7 @@ async def application_error_handler(
 
 async def database_error_handler(
     request: Request,
-    exc: SQLAlchemyError,
+    exc: Exception,
 ) -> JSONResponse:
     logger.exception("Database operation failed", exc_info=exc)
     return JSONResponse(

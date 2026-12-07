@@ -1,5 +1,5 @@
 from types import TracebackType
-from typing import Protocol, Self
+from typing import Literal, Protocol, Self
 
 from app.application.ports.repair_request import (
     CustomerRepository,
@@ -21,7 +21,7 @@ class UnitOfWork(Protocol):
         exc_type: type[BaseException] | None,
         exc_value: BaseException | None,
         traceback: TracebackType | None,
-    ) -> bool | None:
+    ) -> Literal[False] | None:
         """Roll back when an exception leaves the context."""
 
     def commit(self) -> None:

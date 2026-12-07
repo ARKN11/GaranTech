@@ -1,10 +1,15 @@
 from types import TracebackType
-from typing import Self
+from typing import Literal, Self
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.application.errors import TrackingCodeConflictError
+from app.application.ports.repair_request import (
+    CustomerRepository,
+    DeviceRepository,
+    RepairRequestRepository,
+)
 from app.infrastructure.database.repositories import (
     SqlAlchemyCustomerRepository,
     SqlAlchemyDeviceRepository,
@@ -36,9 +41,9 @@ class SqlAlchemyUnitOfWork:
         self._session_factory = session_factory
         self._session: Session | None = None
         self._committed = False
-        self.customers: SqlAlchemyCustomerRepository
-        self.devices: SqlAlchemyDeviceRepository
-        self.repair_requests: SqlAlchemyRepairRequestRepository
+        self.customers: CustomerRepository
+        self.devices: DeviceRepository
+        self.repair_requests: RepairRequestRepository
 
     def __enter__(self) -> Self:
         self._session = self._session_factory()
@@ -53,7 +58,7 @@ class SqlAlchemyUnitOfWork:
         exc_type: type[BaseException] | None,
         exc_value: BaseException | None,
         traceback: TracebackType | None,
-    ) -> bool:
+    ) -> Literal[False]:
         try:
             if exc_type is not None or not self._committed:
                 self.rollback()
