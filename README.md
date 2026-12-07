@@ -62,7 +62,6 @@ FastAPI و SQLite برای MVP انتخاب شده‌اند؛ انتخاب ORM،
 12. [قراردادهای Feature](docs/features/README.md)
 13. [سناریوهای پذیرش Gherkin](features/)
    - [نمودار زمینه سامانه](docs/design/architecture/system-context.md)
-   - [نمودار زمینه سامانه](docs/design/architecture/system-context.md)
    - [نمودار کانتینرها](docs/design/architecture/container-diagram.md)
    - [نمودار مؤلفه‌ها](docs/design/architecture/component-diagram.md)
    - [معماری لایه‌ای](docs/design/architecture/layered-architecture.md)
