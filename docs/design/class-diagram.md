@@ -24,13 +24,13 @@
 - `RepairProposal` فقط برای درخواست خارج از پوشش گارانتی ساخته می‌شود.
 - `RecommendedAction` تصمیم کارشناسی درباره کل دستگاه است؛ `OperationType` عملیات واقعی تعمیرکار را نشان می‌دهد.
 - آزمایش ناموفق، درخواست را در `IN_REPAIR` نگه می‌دارد؛ آزمایش موفق امکان تکمیل درخواست را فراهم می‌کند.
-- این سند شامل کلاس‌های Request/Response مربوط به FastAPI، کلاس‌های ORM، جدول‌های PostgreSQL یا موجودیت انبار قطعات نیست.
+- این سند شامل کلاس‌های Request/Response مربوط به FastAPI، کلاس‌های ORM، جدول‌های DBMS یا موجودیت انبار قطعات نیست.
 
 </div>
 
 ## 2. نمودار اصلی UML Class Diagram
 
-> نمودار زیر Domain Class Diagram است. شناسه‌ها به‌صورت `String` نمایش داده شده‌اند تا به نوع فیزیکی شناسه در PostgreSQL وابسته نباشند. نوع دقیق شناسه در طراحی پایگاه داده تعیین می‌شود.
+> نمودار زیر Domain Class Diagram است. شناسه‌ها به‌صورت `String` نمایش داده شده‌اند تا به نوع فیزیکی شناسه در DBMS وابسته نباشند. نوع دقیق شناسه در طراحی پایگاه داده تعیین می‌شود.
 
 ```mermaid
 classDiagram
@@ -47,6 +47,7 @@ class Customer {
 
 class Device {
   +String deviceId
+  +String customerId
   +DeviceCategory category
   +String? brand
   +String model
@@ -252,6 +253,7 @@ class ActorType {
   SYSTEM
 }
 
+Customer "1" --> "0..*" Device : registers
 Customer "1" --> "0..*" RepairRequest : submits
 Device "1" --> "0..*" RepairRequest : subject of
 
@@ -401,9 +403,9 @@ RepairWorkflowService ..> Device : uses device data
 | **Presentation** | FastAPI Routes و API Request/Response Schemas؛ خارج از نمودار دامنه |
 | **Application** | `RepairWorkflowService`، `CustomerTrackingService`، `AuthenticationService`، `AuthorizationPolicy` و قراردادهای Repository |
 | **Domain** | ۱۳ Entity، ده Enum و `StatusTransitionService` |
-| **Infrastructure** | پیاده‌سازی Repositoryها، ORM، اتصال و جزئیات PostgreSQL |
+| **Infrastructure** | پیاده‌سازی Repositoryها، ORM، اتصال و جزئیات DBMS |
 
-- Domain نباید به FastAPI، HTTP، ORM یا PostgreSQL وابسته باشد.
+- Domain نباید به FastAPI، HTTP، ORM یا DBMS وابسته باشد.
 - قرارداد Repository در Application تعریف و پیاده‌سازی آن در Infrastructure قرار می‌گیرد.
 - سرویس‌های Application گردش‌کار چندمرحله‌ای را هماهنگ می‌کنند.
 - انتقال وضعیت و ساخت `StatusHistory` باید از مسیر Domain Service مرکزی انجام شود.
@@ -719,7 +721,7 @@ Multiplicityها از دید دو سر رابطه خوانده می‌شوند. 
 - `StatusTransitionService` تنها مسیر تغییر وضعیت درخواست است.
 - سرویس‌های Application گردش‌کار را هماهنگ می‌کنند.
 - کنترل نقش و مجوز در بک‌اند انجام می‌شود.
-- Domain به FastAPI، HTTP، PostgreSQL و ORM وابسته نیست.
+- Domain به FastAPI، HTTP، DBMS و ORM وابسته نیست.
 - قرارداد Repository در Application و پیاده‌سازی آن در Infrastructure قرار می‌گیرد.
 - تغییر وضعیت و ایجاد تاریخچه باید در یک تراکنش ذخیره شوند.
 
@@ -741,3 +743,8 @@ Multiplicityها از دید دو سر رابطه خوانده می‌شوند. 
 این نسخه، خروجی طراحی دامنه را مطابق ساختار و معیارهای تسک تکمیل می‌کند: ۱۳ Entity، ۱۰ Enum، ویژگی‌ها و نوع داده، رفتارهای اصلی، روابط و Multiplicity، قوانین کسب‌وکار، تفکیک سرویس‌ها از Entityها و مرزبندی معماری چهارلایه.
 
 موارد مربوط به GitHub، Render واقعی نمودار و تأیید نهایی سازگاری با نسخه فعلی Use Cases و Activity Diagram باید پس از ثبت فایل در مخزن و بررسی تیم انجام شوند؛ این موارد صرفاً با تولید Markdown قابل تأیید نیستند.
+
+
+## 7. یادداشت Feature 01
+
+هر Device در محدوده سامانه به یک Customer مرتبط است. serialNumber اختیاری است؛ در نبود آن Device جدید ساخته می‌شود. requestId داخلی و trackingCode شناسه عمومی مشتری است. هر ثبت موفق یک RepairRequest جدید می‌سازد. این نمودار Domain Class Diagram است و DTOهای API یا ORM را تعریف نمی‌کند.
