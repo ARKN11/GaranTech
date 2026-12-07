@@ -73,7 +73,8 @@
                 </div>
                 <div class="field">
                   <label for="brand">برند دستگاه <span class="optional">اختیاری</span></label>
-                  <input id="brand" name="brand" type="text" autocomplete="off" placeholder="مثلاً Samsung، Apple، Lenovo">
+                  <input id="brand" name="brand" type="text" autocomplete="off" placeholder="مثلاً Samsung، Apple، Lenovo" aria-describedby="brand-error">
+                  <small class="field-error" id="brand-error"></small>
                 </div>
                 <div class="field">
                   <label for="model">مدل دستگاه <b>*</b></label>
@@ -82,7 +83,8 @@
                 </div>
                 <div class="field">
                   <label for="serial_number">شماره سریال <span class="optional">اختیاری</span></label>
-                  <input id="serial_number" name="serial_number" type="text" autocomplete="off" placeholder="در صورت دسترسی وارد کنید">
+                  <input id="serial_number" name="serial_number" type="text" autocomplete="off" placeholder="در صورت دسترسی وارد کنید" aria-describedby="serial_number-error">
+                  <small class="field-error" id="serial_number-error"></small>
                 </div>
               </div>
             </fieldset>
@@ -119,7 +121,7 @@
       <section id="success-panel" class="success-card" aria-labelledby="success-title" hidden tabindex="-1">
         <div class="success-mark" aria-hidden="true">✓</div><span class="eyebrow">درخواست شما ثبت شد</span>
         <h2 id="success-title">ثبت درخواست با موفقیت انجام شد.</h2>
-        <p class="success-lead">اطلاعات درخواست شما ثبت شده است. کد زیر را برای پیگیری نزد خود نگه دارید.</p>
+        <p id="response-message" class="success-lead">اطلاعات درخواست شما ثبت شده است. کد زیر را برای پیگیری نزد خود نگه دارید.</p>
         <div class="tracking-box"><span>کد پیگیری شما</span><strong id="tracking-code" dir="ltr">—</strong><button id="copy-tracking" class="copy-button" type="button">کپی کد</button></div>
         <div class="success-details">
           <div><span>وضعیت اولیه</span><strong class="registered-status"><i></i><span id="request-status">REGISTERED</span></strong></div>
