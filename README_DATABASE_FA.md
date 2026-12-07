@@ -20,7 +20,19 @@
 uv sync --dev
 cp .env.example .env
 uv run alembic upgrade head
-uv run fastapi dev app/main.py
+uv run fastapi dev app/main.py --port 8067
+```
+
+**پورت Backend در محیط توسعه GaranTech برابر 8067 است.** پورت‌های پیش‌فرض 8000 و 8001 در محیط توسعه فعلی قابل استفاده نبودند؛ بنابراین هنگام اجرای محلی، گزینه `--port 8067` را حذف نکنید. این پورت با مقدار `API_BASE_URL` در Frontend هماهنگ است:
+
+```text
+http://localhost:8067
+```
+
+برای بررسی در دسترس بودن API می‌توانید این نشانی را باز کنید:
+
+```text
+http://localhost:8067/health
 ```
 
 مقدار پیش‌فرض دیتابیس SQLite است:
