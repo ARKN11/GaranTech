@@ -11,7 +11,11 @@ from app.domain.entities.repair_request import RepairRequest as RepairRequestEnt
 from app.domain.enums import DeviceCategory
 from app.infrastructure.database.models import (
     Customer as CustomerModel,
+)
+from app.infrastructure.database.models import (
     Device as DeviceModel,
+)
+from app.infrastructure.database.models import (
     RepairRequest as RepairRequestModel,
 )
 

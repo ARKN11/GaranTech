@@ -2,7 +2,6 @@ from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 
 from app.application.dto.repair_request import (
     RegisterRepairRequestCommand,
