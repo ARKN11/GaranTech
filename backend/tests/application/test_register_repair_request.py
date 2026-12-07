@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from typing import Self
 
 import pytest
 
@@ -73,7 +74,7 @@ class InMemoryUnitOfWork:
         self.committed = False
         self.rolled_back = False
 
-    def __enter__(self) -> "InMemoryUnitOfWork":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, exc_type, exc_value, traceback) -> bool:
@@ -146,9 +147,7 @@ def test_reuses_customer_and_matching_serialized_device() -> None:
     result = make_use_case(
         unit_of_work,
         tracking_code="GT-7D3M-4Q9R",
-    ).execute(
-        make_command(full_name="A Different Name")
-    )
+    ).execute(make_command(full_name="A Different Name"))
 
     assert result.tracking_code == "GT-7D3M-4Q9R"
     assert len(unit_of_work.customers.items) == 1
