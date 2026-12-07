@@ -1,5 +1,4 @@
 import pytest
-from sqlalchemy import event
 from sqlalchemy.orm import sessionmaker
 
 from app.infrastructure.database.base import Base
