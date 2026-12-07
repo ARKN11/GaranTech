@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import (
     CheckConstraint,
@@ -21,7 +21,7 @@ from app.infrastructure.database.base import Base
 
 def utc_now() -> datetime:
     """Return an aware UTC datetime. SQLite stores it as an ISO-like value."""
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 REQUEST_STATUSES = (

@@ -18,13 +18,15 @@ htmlcov/
 # Local databases
 *.db
 
-# Environment files and secrets
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
 
-# IDE and operating system files
+# IDEs and editors
 .idea/
 .vscode/
+
+# Operating system
 .DS_Store
 Thumbs.db

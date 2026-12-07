@@ -1,6 +1,7 @@
 """Create Feature 01 customer, device and repair request tables."""
-from alembic import op
 import sqlalchemy as sa
+
+from alembic import op
 
 revision = "0001_feature01"
 down_revision = None

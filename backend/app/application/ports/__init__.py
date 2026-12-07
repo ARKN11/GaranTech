@@ -1,0 +1,1 @@
+"""Application ports (outbound interfaces)."""
