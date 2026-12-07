@@ -1,12 +1,14 @@
 from datetime import UTC, datetime
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.application.errors import TrackingCodeConflictError
 from app.domain.entities.customer import Customer as CustomerEntity
 from app.domain.entities.device import Device as DeviceEntity
 from app.domain.entities.repair_request import RepairRequest as RepairRequestEntity
-from app.domain.enums import DeviceCategory, RepairRequestStatus
+from app.domain.enums import DeviceCategory
 from app.infrastructure.database.models import (
     Customer as CustomerModel,
     Device as DeviceModel,
@@ -19,6 +21,23 @@ def _as_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
         return value.replace(tzinfo=UTC)
     return value.astimezone(UTC)
+
+
+def _is_tracking_code_unique_violation(error: IntegrityError) -> bool:
+    original = error.orig
+    diagnostic = getattr(original, "diag", None)
+    constraint_name = getattr(diagnostic, "constraint_name", None)
+    if constraint_name in {
+        "uq_repair_requests_tracking_code",
+        "repair_requests_tracking_code_key",
+    }:
+        return True
+
+    message = str(original).lower()
+    return (
+        "repair_requests.tracking_code" in message
+        or ("unique constraint failed" in message and "tracking_code" in message)
+    )
 
 
 class SqlAlchemyCustomerRepository:
@@ -107,7 +126,14 @@ class SqlAlchemyRepairRequestRepository:
             updated_at=repair_request.updated_at or repair_request.submitted_at,
         )
         self._session.add(model)
-        self._session.flush()
+        try:
+            self._session.flush()
+        except IntegrityError as exc:
+            if _is_tracking_code_unique_violation(exc):
+                raise TrackingCodeConflictError(
+                    "Generated tracking code already exists."
+                ) from exc
+            raise
         repair_request.request_id = model.request_id
         repair_request.updated_at = _as_utc(model.updated_at)
         return repair_request
