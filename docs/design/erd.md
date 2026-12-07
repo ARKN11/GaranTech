@@ -14,6 +14,7 @@
 
 ```mermaid
 erDiagram
+    CUSTOMER ||--o{ DEVICE : registers
     CUSTOMER ||--o{ REPAIR_REQUEST : submits
     DEVICE ||--o{ REPAIR_REQUEST : subject_of
 
@@ -46,10 +47,11 @@ erDiagram
 
     DEVICE {
         string device_id PK
+        string customer_id FK
         string category
         string brand "optional"
         string model
-        string serial_number
+        string serial_number "nullable"
         datetime created_at
     }
 
@@ -161,7 +163,7 @@ erDiagram
 
 ## 2. توضیحات اختیاری بودن ویژگی‌ها
 
-در موجودیت DEVICE، ویژگی `brand` اختیاری است؛ ویژگی‌های `category` و `model` الزامی‌اند و `serial_number` نیز در صورت نبود شماره سریال می‌تواند خالی باشد. در REPAIR_TEST، ویژگی `test_notes` اختیاری است؛ توضیح برای نتیجه FAILED در لایه برنامه الزامی و برای PASSED اختیاری است.
+در DEVICE، brand و serial_number اختیاری‌اند؛ customer_id، category و model الزامی‌اند. هر Device به یک Customer مرتبط است. این ارتباط برای deduplication است و مالکیت حقوقی را مدل نمی‌کند. در REPAIR_TEST، ویژگی `test_notes` اختیاری است؛ توضیح برای نتیجه FAILED در لایه برنامه الزامی و برای PASSED اختیاری است.
 
 ## 3. راهنمای کاردینالیتی
 
@@ -215,3 +217,12 @@ ERD ساختار و کاردینالیتی را نمایش می‌دهد؛ ام�
 - current_status باید با آخرین رکورد StatusHistory سازگار باشد.
 
 </div>
+
+
+## 6. قواعد Feature 01
+
+- Device به یک Customer مرتبط است.
+- سریال در محدوده یک Customer یکتا است و قید یکتایی فقط برای serial_number غیر NULL اعمال می‌شود.
+- در نبود سریال، دستگاه جدید ساخته می‌شود و برند/مدل مبنای deduplication نیستند.
+- هر ثبت موفق یک RepairRequest جدید می‌سازد.
+- request_id داخلی و tracking_code شناسه عمومی پیگیری است.

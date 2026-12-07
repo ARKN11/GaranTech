@@ -33,14 +33,14 @@
 | بخش | فناوری / تصمیم |
 |---|---|
 | Backend Framework | **FastAPI** |
-| Database Management System | **PostgreSQL** |
+| Database Management System | **SQLite (MVP)** |
 | Backend Architecture | Modular Monolith |
 | Backend Structure | Presentation, Application, Domain, Infrastructure |
 | API Style | REST API |
 | Database Access / ORM | هنوز انتخاب نشده است |
 | Frontend Framework | هنوز انتخاب نشده است |
 
-انتخاب FastAPI و PostgreSQL قطعی شده است؛ انتخاب ORM، درایور پایگاه داده، ابزار Migration، فناوری فرانت‌اند و روش استقرار به تصمیم‌های بعدی تیم موکول می‌شود.
+FastAPI و SQLite برای MVP انتخاب شده‌اند؛ انتخاب ORM، درایور پایگاه داده، ابزار Migration، فناوری فرانت‌اند و روش استقرار به تصمیم‌های بعدی تیم موکول می‌شود.
 
 ## مستندات پروژه
 
@@ -55,10 +55,12 @@
 6. [نمودار کلاس UML (Class Diagram)](docs/design/class-diagram.md)
 7. [تغییرات مستندات طراحی داده (Change Log)](docs/design/CHANGELOG.md)
 8. [گزارش بازبینی یکپارچگی مستندات طراحی](docs/design/consistency-review.md)
-9. [نمونه اولیه رابط کاربری (UI Prototype)](docs/prototype/README.md)
-   - [جریان‌های کاربری و وضعیت‌های رابط کاربری](docs/prototype/ui-flows.md)
+9. [نمونه اولیه رابط کاربری (UI Prototype)](docs/design/ui-wireframes/README.md)
+   - [جریان‌های کاربری و وضعیت‌های رابط کاربری](docs/design/ui-wireframes/customer-flows.md)
 10. [مستندات طراحی معماری](docs/design/architecture/README.md)
 11. [سناریوی سرتاسری و سناریوی خطا (End-to-End User Story & Error Case)](docs/design/end-to-end-scenario.md)
+12. [قراردادهای Feature](docs/features/README.md)
+13. [سناریوهای پذیرش Gherkin](features/)
    - [نمودار زمینه سامانه](docs/design/architecture/system-context.md)
    - [نمودار کانتینرها](docs/design/architecture/container-diagram.md)
    - [نمودار مؤلفه‌ها](docs/design/architecture/component-diagram.md)
@@ -83,7 +85,7 @@
 
 ## وضعیت توسعه
 
-پروژه در مرحله تحلیل و طراحی اولیه قرار دارد. مستندات نیازمندی‌ها و طراحی داده و معماری تهیه شده‌اند و پس از بازبینی و تکمیل طراحی، پیاده‌سازی و آزمایش قابلیت‌ها انجام خواهد شد.
+پروژه در مرحله گذار از طراحی به پیاده‌سازی تدریجی قابلیت‌ها قرار دارد. قرارداد هر Feature باید پیش از پیاده‌سازی میان اعضای تیم هماهنگ و سناریوهای پذیرش آن در پوشه features/ نگهداری شود.
 
 ## مخزن پروژه
 
