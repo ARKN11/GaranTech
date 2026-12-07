@@ -1,0 +1,1 @@
+"""GaranTech backend application package."""
