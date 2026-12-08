@@ -1,69 +1,69 @@
-# GaranTech Frontend — Feature 01
+# راهنمای Frontend — GaranTech Feature 01
 
-A responsive, Persian RTL customer interface for submitting a mobile or laptop repair request without creating an account.
+فرانت‌اند یک رابط واکنش‌گرا و فارسی راست‌به‌چپ برای ثبت درخواست تعمیر موبایل و لپ‌تاپ است. این بخش با HTML، CSS و JavaScript پیاده‌سازی شده و به فریم‌ورک یا وابستگی اجرایی Frontend نیاز ندارد.
 
-## Requirements
+## پیش‌نیازها
 
-- Python 3 (for the static development server)
-- Node.js 18+ (for the tests)
-- No frontend framework or runtime package dependencies
+- Python 3 برای سرور توسعه فایل‌های ایستا
+- Node.js و npm برای اجرای تست‌ها
 
-## Run locally
+## اجرای محلی
 
-From the repository root:
+از ریشه مخزن:
 
 ```bash
 cd frontend
 python -m http.server 5173
 ```
 
-Open [http://localhost:5173](http://localhost:5173).
+سپس آدرس [http://localhost:5173](http://localhost:5173) را در مرورگر باز کنید.
 
-The page uses a Google-hosted Vazirmatn font when online and falls back to system fonts when offline.
+فونت Vazirmatn در صورت دسترسی به اینترنت از Google Fonts بارگذاری می‌شود؛ در حالت آفلاین فونت‌های سیستمی جایگزین می‌شوند.
 
-## Run tests
+## اجرای تست‌ها
 
-From the `frontend` directory:
+از پوشه `frontend`:
 
 ```bash
 npm test
 ```
 
-On PowerShell, if the execution policy blocks `npm.ps1`, use:
+تست‌های خودکار موارد زیر را پوشش می‌دهند:
 
-```powershell
-npm.cmd test
-```
+- فیلدهای الزامی و نوع دستگاه پشتیبانی‌شده
+- ارقام فارسی و عربی
+- مقادیر اختیاری و شکل Payload
+- پاسخ موفق HTTP 201
+- خطاهای اعتبارسنجی 422 و تعارض 409
+- خطاهای سرور و قطع ارتباط شبکه
 
-The automated tests cover required fields, supported device types, Persian/Arabic digits, optional values, payload shape, the HTTP 201 response contract, field-level 422 errors, generic 409 handling, HTTP 500, and network failures.
+## اتصال به Backend
 
-## API configuration
+تنظیمات اتصال در `src/config.js` قرار دارند:
 
-Configuration is isolated in `src/config.js`:
+- `API_MODE = "real"`: حالت پیش‌فرض و اتصال به API واقعی
+- `API_MODE = "mock"`: استفاده از Mock Adapter
+- `API_BASE_URL = "http://localhost:8067"`: نشانی پیش‌فرض Backend
+- مسیر ثبت درخواست: `/api/v1/requests`
 
-- `API_MODE = "real"` enables the real API adapter and is the current default.
-- Set `API_MODE = "mock"` to run the frontend against its mock adapter.
-- `API_BASE_URL` defaults to `http://localhost:8067`.
-- The request endpoint is `/api/v1/requests`.
-
-For real mode, start the backend on port 8067 and apply database migrations from the `backend` directory:
+برای اجرای حالت واقعی، ابتدا از پوشه `backend` Migration را اعمال و API را اجرا کنید:
 
 ```bash
+cd backend
 uv run alembic upgrade head
 uv run fastapi dev app/main.py --port 8067
 ```
 
-The adapter sends the Feature 01 payload as JSON and expects HTTP 201 with `message`, `tracking_code`, `status`, and `created_at`. It handles 422 field validation errors, a cause-neutral 409 conflict, HTTP 500, other server errors, network failures, and malformed success responses.
+سپس Frontend را روی پورت 5173 اجرا کنید. Backend باید Origin فرانت‌اند را از طریق CORS مجاز بداند؛ تنظیمات پیش‌فرض پروژه هر دو Origin محلی `localhost:5173` و `127.0.0.1:5173` را پوشش می‌دهند.
 
-The API server must allow the frontend origin through CORS when the frontend and backend use different origins.
+فرانت‌اند Payload مربوط به Feature 01 را به‌صورت JSON ارسال می‌کند و پاسخ HTTP 201 شامل `message`، `tracking_code`، `status` و `created_at` را انتظار دارد.
 
-## Verification status
+## وضعیت بررسی
 
-- Automated frontend tests: 12 passed.
-- Automated backend tests: 90 passed.
-- Local browser-to-API E2E: a valid repair request was submitted successfully; the backend returned HTTP 201 and the UI displayed a tracking code with status `REGISTERED`.
-- The full manual browser matrix (all validation, loading, duplicate-submit, reset, and error-state combinations) has not been exhaustively verified.
+- تست‌های خودکار Frontend و Backend در روند توسعه اجرا شده‌اند.
+- مسیر محلی مرورگر تا API واقعی و ذخیره درخواست در SQLite با موفقیت بررسی شده است.
+- همه ترکیب‌های دستی اعتبارسنجی، بارگذاری، جلوگیری از ارسال تکراری و حالت‌های خطا به‌صورت جامع بررسی نشده‌اند.
 
-## Scope
+## محدوده
 
-Includes the Feature 01 request form, client-side validation, loading/submission lock, mock/real API adapter, success state, and delivery instructions. Customer authentication, request tracking (Feature 09), and staff workflows are not implemented.
+این بخش شامل فرم ثبت درخواست، اعتبارسنجی سمت کاربر، وضعیت بارگذاری و ارسال، Mock/Real API Adapter و نمایش نتیجه موفق یا خطا است. احراز هویت مشتری، پیگیری درخواست (Feature 09) و گردش‌کار کارکنان در محدوده پیاده‌سازی فعلی Frontend نیستند.

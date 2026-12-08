@@ -1,77 +1,119 @@
-# تحویل بخش Database — Feature 01 (GaranTech)
+# راهنمای Backend و پایگاه داده GaranTech
 
-این بخش اکنون علاوه بر مدل‌ها و Migration، پیاده‌سازی SQLAlchemy برای Repositoryها و Unit of Work را نیز در بر می‌گیرد.
+این راهنما روش نصب، اجرای Backend، ساخت پایگاه داده، اجرای Migration و تست‌ها و مشاهده داده‌های ذخیره‌شده در Feature 01 را توضیح می‌دهد.
 
-## ساختار
+## ساختار پایگاه داده
 
-- `backend/app/infrastructure/database/base.py`: کلاس پایه SQLAlchemy 2
-- `backend/app/infrastructure/database/models.py`: مدل‌های Customer، Device و RepairRequest
-- `backend/app/infrastructure/database/session.py`: ساخت Engine و Session Factory و فعال‌سازی Foreign Key در SQLite
-- `backend/app/infrastructure/database/repositories.py`: تبدیل Entityهای Domain به مدل‌های ORM و برعکس
-- `backend/app/infrastructure/database/unit_of_work.py`: مدیریت یک Session و تراکنش مشترک برای سه Repository
-- `backend/alembic/`: تنظیمات و Migration اولیه
-- `backend/tests/`: تست‌های Domain، API، Constraint، Migration و Integration
+پایگاه داده MVP از SQLite استفاده می‌کند و مدل‌های اصلی آن عبارت‌اند از:
+
+- `customers`: اطلاعات مشتریان
+- `devices`: اطلاعات دستگاه‌های متعلق به مشتریان
+- `repair_requests`: درخواست‌های تعمیر و کد رهگیری
+- `alembic_version`: نسخه Migration اعمال‌شده توسط Alembic
+
+فایل پیش‌فرض دیتابیس `backend/garantech.db` است؛ این مسیر زمانی ایجاد می‌شود که دستورهای Backend را از پوشه `backend` اجرا کنید.
+
+## پیش‌نیازها
+
+- Python 3.14
+- ابزار [uv](https://docs.astral.sh/uv/)
+- Git Bash در ویندوز یا ترمینال معادل
 
 ## نصب و راه‌اندازی
 
-تمام دستورات از پوشه `backend` اجرا می‌شوند:
+تمام دستورهای این بخش از پوشه `backend` اجرا می‌شوند:
 
 ```bash
-uv sync --dev
+cd backend
+uv sync --locked --dev
+```
+
+در صورت نیاز به تنظیمات محلی، فایل نمونه را کپی کنید:
+
+```bash
 cp .env.example .env
-uv run alembic upgrade head
-uv run fastapi dev app/main.py --port 8067
 ```
 
-**پورت Backend در محیط توسعه GaranTech برابر 8067 است.** پورت‌های پیش‌فرض 8000 و 8001 در محیط توسعه فعلی قابل استفاده نبودند؛ بنابراین هنگام اجرای محلی، گزینه `--port 8067` را حذف نکنید. این پورت با مقدار `API_BASE_URL` در Frontend هماهنگ است:
-
-```text
-http://localhost:8067
-```
-
-برای بررسی سلامت API از این مسیر استفاده کنید:
-
-```text
-http://localhost:8067/api/v1/health
-```
-
-مقدار پیش‌فرض دیتابیس SQLite است:
-
-```env
-DATABASE_URL=sqlite:///./garantech.db
-```
-
-مسیر نسبی SQLite نسبت به پوشه کاری تفسیر می‌شود. اجرای دستورات از پوشه `backend` فایل دیتابیس را در همان پوشه می‌سازد.
-
-## قرارداد Repositoryها
-
-- شماره تلفن با Value Object لایه Domain به E.164 تبدیل می‌شود و سپس CustomerRepository با مقدار canonical جست‌وجو می‌کند.
-- Customer موجود با همان شماره تلفن استفاده می‌شود و نام ثبت‌شده قبلی تغییر نمی‌کند.
-- Device فقط برای ترکیب Customer و Serial Number موجود بازیابی می‌شود.
-- Device بدون Serial Number همیشه یک رکورد جدید است.
-- اطلاعات متفاوت برای Serial Number ثبت‌شده باعث خطای Conflict می‌شود.
-- فیلد Domain با نام `problem_description` به ستون `initial_description` نگاشت می‌شود.
-- `DeviceCategory` و `RepairRequestStatus` به مقدار رشته‌ای ذخیره می‌شوند.
-- زمان‌های naive برگشتی SQLite به‌عنوان UTC تفسیر و در Domain به datetime آگاه از timezone تبدیل می‌شوند.
-
-## تراکنش و کد رهگیری
-
-هر اجرای Use Case یک Unit of Work جدید و یک Session مشترک برای تمام Repositoryها می‌سازد. Customer، Device و RepairRequest در یک تراکنش ذخیره می‌شوند؛ هر خطا پیش از Commit باعث Rollback می‌شود.
-
-اگر کد رهگیری تولیدشده به‌علت برخورد تصادفی با قید یکتایی دیتابیس مواجه شود، کل تراکنش Rollback شده و Use Case با Unit of Work جدید حداکثر سه بار تلاش می‌کند. پس از اتمام تلاش‌ها، خطای موقت قابل‌نمایش به API برگردانده می‌شود.
-
-## Migration
-
-برای دیتابیس خالی:
+مقادیر پیش‌فرض برای اجرای محلی کافی‌اند. سپس Migrationها را اعمال کنید:
 
 ```bash
 uv run alembic upgrade head
 uv run alembic current
 ```
 
-Migration اولیه برای دیتابیس خالی طراحی شده است. پیش از استفاده از فایل دیتابیس قدیمی، از آن Backup بگیر و ساختار آن را با Migrationها تطبیق بده.
+Backend را روی پورت مورد استفاده Frontend اجرا کنید:
+
+```bash
+uv run fastapi dev app/main.py --port 8067
+```
+
+- API: `http://localhost:8067`
+- مستندات API: `http://localhost:8067/docs`
+- Health Check: `http://localhost:8067/api/v1/health`
+
+مقدار پیش‌فرض اتصال پایگاه داده:
+
+```env
+DATABASE_URL=sqlite:///./garantech.db
+```
+
+مسیر نسبی SQLite نسبت به پوشه کاری تفسیر می‌شود. برای اطمینان از استفاده از فایل درست، دستورهای Migration و اجرای Backend را از پوشه `backend` اجرا کنید.
+
+## مشاهده داده‌های ذخیره‌شده با DB Browser for SQLite
+
+برای مشاهده رکوردها بدون نوشتن SQL می‌توانید از ابزار رایگان [DB Browser for SQLite](https://sqlitebrowser.org/dl/) استفاده کنید.
+
+1. ابتدا Backend را با `Ctrl + C` متوقف کنید تا اتصال نوشتن برنامه بسته شود.
+2. DB Browser for SQLite را باز کنید.
+3. از **Open Database** فایل `backend/garantech.db` را انتخاب کنید.
+4. به تب **Browse Data** بروید.
+5. از فهرست جدول‌ها، جدول موردنظر را انتخاب کنید:
+   - `customers` برای مشتریان
+   - `devices` برای دستگاه‌ها
+   - `repair_requests` برای درخواست‌های تعمیر
+6. برای مشاهده تغییرات ذخیره‌شده، در صورت نیاز دیتابیس را دوباره باز کنید.
+
+برای حذف یا ویرایش یک رکورد، ردیف موردنظر را انتخاب و از ابزارهای DB Browser استفاده کنید؛ سپس برای ثبت تغییرات روی **Write Changes** کلیک کنید. پیش از حذف یا ویرایش داده‌ها، از فایل دیتابیس یک نسخه پشتیبان تهیه کنید.
+
+**نکته مهم درباره قفل SQLite:** SQLite هم‌زمانی نوشتن محدودی دارد. هنگام کار با برنامه، DB Browser را روی همان فایل باز و در حالت ویرایش نگه ندارید. برای جلوگیری از خطای `database is locked`، ابتدا Backend را متوقف کنید، دیتابیس را بررسی کنید، DB Browser را کاملاً ببندید و سپس Backend را دوباره اجرا کنید.
+
+## مشاهده داده‌ها با sqlite3 (اختیاری)
+
+اگر ابزار خط فرمان `sqlite3` نصب است، از پوشه `backend` اجرا کنید:
+
+```bash
+sqlite3 garantech.db
+.tables
+SELECT * FROM customers;
+SELECT * FROM devices;
+SELECT * FROM repair_requests;
+.quit
+```
+
+## ساختار پیاده‌سازی Database
+
+- `app/infrastructure/database/base.py`: پایه مدل‌های SQLAlchemy
+- `app/infrastructure/database/models.py`: مدل‌های ORM
+- `app/infrastructure/database/session.py`: Engine و Session Factory و فعال‌سازی Foreign Key در SQLite
+- `app/infrastructure/database/repositories.py`: پیاده‌سازی Repositoryها
+- `app/infrastructure/database/unit_of_work.py`: مدیریت Session و تراکنش مشترک
+- `alembic/`: تنظیمات و Migrationها
+- `tests/`: تست‌های Domain، API، Constraint، Migration و Integration
+
+## قرارداد داده و تراکنش
+
+- شماره تلفن پیش از جست‌وجو و ذخیره‌سازی نرمال می‌شود.
+- مشتری موجود با همان شماره تماس دوباره استفاده می‌شود.
+- دستگاه دارای شماره سریال با ترکیب مشتری و شماره سریال شناسایی می‌شود.
+- دستگاه بدون شماره سریال می‌تواند به‌عنوان رکورد جدید ثبت شود.
+- تعارض مشخصات دستگاه دارای سریال با خطای Conflict مدیریت می‌شود.
+- فیلد Domain با نام `problem_description` در ستون `initial_description` ذخیره می‌شود.
+- ایجاد مشتری، دستگاه و درخواست در یک Unit of Work و تراکنش انجام می‌شود؛ خطا پیش از Commit باعث Rollback می‌شود.
+- کد رهگیری در پایگاه داده یکتا است و برخورد احتمالی با قید یکتایی دوباره تلاش می‌شود.
 
 ## تست و کنترل کیفیت
+
+از پوشه `backend`:
 
 ```bash
 uv run ruff check .
@@ -79,12 +121,10 @@ uv run mypy app
 uv run pytest -q
 ```
 
-GitHub Actions نیز همین سه بررسی را برای تغییرات Backend اجرا می‌کند.
+همین بررسی‌ها در GitHub Actions برای تغییرات Backend اجرا می‌شوند.
 
-## یکپارچگی و محدودیت‌ها
+## محدودیت‌ها
 
-- قید یکتایی شماره تلفن Customer و tracking code در دیتابیس enforce می‌شود.
-- ایندکس یکتای جزئی روی `(customer_id, serial_number)` فقط برای Serial Number غیر NULL اعمال می‌شود.
-- Foreign Key مرکب تضمین می‌کند Device متعلق به Customer همان درخواست باشد.
-- SQLite نوع timezone-aware بومی ندارد؛ Repository مقدار naive را UTC تفسیر می‌کند.
-- مقدار `DATABASE_URL` باید با درایور نصب‌شده SQLAlchemy سازگار باشد. برای استفاده از PostgreSQL باید درایور مناسب آن جداگانه به وابستگی‌های پروژه افزوده شود.
+- این نسخه از SQLite برای محیط توسعه و MVP استفاده می‌کند.
+- SQLite نوع timezone-aware بومی ندارد؛ مقادیر زمان در لایه دسترسی داده به‌صورت UTC مدیریت می‌شوند.
+- برای مهاجرت به PostgreSQL باید درایور مناسب به وابستگی‌های پروژه افزوده و تنظیمات اتصال و Migration بررسی شوند.
