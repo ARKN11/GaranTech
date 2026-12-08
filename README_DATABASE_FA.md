@@ -29,10 +29,10 @@ uv run fastapi dev app/main.py --port 8067
 http://localhost:8067
 ```
 
-برای بررسی در دسترس بودن API می‌توانید این نشانی را باز کنید:
+برای بررسی سلامت API از این مسیر استفاده کنید:
 
 ```text
-http://localhost:8067/health
+http://localhost:8067/api/v1/health
 ```
 
 مقدار پیش‌فرض دیتابیس SQLite است:
