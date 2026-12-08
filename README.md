@@ -92,7 +92,7 @@ npm test
 8. [مستندات معماری](docs/design/architecture/README.md)
 9. [سناریوی سرتاسری و سناریوی خطا](docs/design/end-to-end-scenario.md)
 10. [قراردادهای Feature](docs/features/README.md)
-11. [سناریوهای پذیرش Gherkin](features/)
+11. [سناریوهای پذیرش Gherkin](docs/features/)
 
 این اسناد دامنه کلی و قابلیت‌های هدف سامانه را توصیف می‌کنند؛ وجود یک قابلیت در سند به‌تنهایی به معنی پیاده‌سازی آن در نسخه فعلی نیست.
 
