@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c2c">
+  <meta name="description" content="ثبت آنلاین درخواست تعمیر موبایل و لپ‌تاپ در GaranTech">
+  <title>ثبت درخواست تعمیر | GaranTech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="صفحه اصلی GaranTech">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span><strong>GaranTech</strong><small>مرکز خدمات و تعمیرات</small></span>
+      </a>
+      <div class="header-note"><span class="status-dot"></span> ثبت درخواست بدون ساخت حساب کاربری</div>
+    </header>
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <span class="eyebrow">خدمات تعمیر موبایل و لپ‌تاپ</span>
+          <h1 id="page-title">درخواست تعمیر خود را <span>آنلاین ثبت کنید.</span></h1>
+          <p>اطلاعات دستگاه و مشکل آن را وارد کنید. پس از ثبت، کد پیگیری اختصاصی دریافت می‌کنید.</p>
+          <div class="trust-points">
+            <span><span class="check-icon">✓</span> بدون نیاز به حساب کاربری</span>
+            <span><span class="check-icon">✓</span> ثبت و پیگیری با کد اختصاصی</span>
+          </div>
+        </div>
+        <div class="intro-art" aria-hidden="true">
+          <div class="art-glow"></div><div class="device device-phone"><span></span><i></i><b></b></div>
+          <div class="device device-laptop"><span></span><i></i></div><div class="art-chip">خدمات تخصصی</div>
+        </div>
+      </section>
+      <section class="form-layout" aria-label="فرم ثبت درخواست تعمیر">
+        <div class="form-card">
+          <div class="form-heading">
+            <div><span class="eyebrow">فرم درخواست جدید</span><h2>اطلاعات درخواست</h2></div>
+            <span class="required-note"><b>*</b> فیلدهای الزامی</span>
+          </div>
+          <div id="form-alert" class="alert alert-error" role="alert" aria-live="assertive" hidden></div>
+          <form id="repair-form" novalidate>
+            <fieldset>
+              <legend><span class="section-number">۱</span> اطلاعات مشتری</legend>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="full_name">نام و نام خانوادگی <b>*</b></label>
+                  <input id="full_name" name="full_name" type="text" autocomplete="name" placeholder="نام کامل خود را وارد کنید" required aria-describedby="full_name-error">
+                  <small class="field-error" id="full_name-error"></small>
+                </div>
+                <div class="field">
+                  <label for="phone_number">شماره تماس <b>*</b></label>
+                  <input id="phone_number" name="phone_number" type="tel" inputmode="tel" autocomplete="tel" placeholder="مثلاً 09123456789" required aria-describedby="phone_number-help phone_number-error">
+                  <small class="field-help" id="phone_number-help">شماره‌ای وارد کنید که در دسترس شما باشد.</small><small class="field-error" id="phone_number-error"></small>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend><span class="section-number">۲</span> مشخصات دستگاه</legend>
+              <div class="field-grid">
+                <div class="field">
+                  <label for="device_type">نوع دستگاه <b>*</b></label>
+                  <select id="device_type" name="device_type" required aria-describedby="device_type-error">
+                    <option value="" selected disabled>نوع دستگاه را انتخاب کنید</option>
+                    <option value="MOBILE">تلفن همراه</option><option value="LAPTOP">لپ‌تاپ</option>
+                  </select>
+                  <small class="field-error" id="device_type-error"></small>
+                </div>
+                <div class="field">
+                  <label for="brand">برند دستگاه <span class="optional">اختیاری</span></label>
+                  <input id="brand" name="brand" type="text" autocomplete="off" placeholder="مثلاً Samsung، Apple، Lenovo" aria-describedby="brand-error">
+                  <small class="field-error" id="brand-error"></small>
+                </div>
+                <div class="field">
+                  <label for="model">مدل دستگاه <b>*</b></label>
+                  <input id="model" name="model" type="text" placeholder="مدل دقیق دستگاه" required aria-describedby="model-error">
+                  <small class="field-error" id="model-error"></small>
+                </div>
+                <div class="field">
+                  <label for="serial_number">شماره سریال <span class="optional">اختیاری</span></label>
+                  <input id="serial_number" name="serial_number" type="text" autocomplete="off" placeholder="در صورت دسترسی وارد کنید" aria-describedby="serial_number-error">
+                  <small class="field-error" id="serial_number-error"></small>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend><span class="section-number">۳</span> شرح مشکل</legend>
+              <div class="field">
+                <label for="problem_description">مشکل دستگاه را توضیح دهید <b>*</b></label>
+                <textarea id="problem_description" name="problem_description" rows="4" placeholder="چه مشکلی در دستگاه مشاهده می‌کنید؟ از چه زمانی شروع شده است؟" required aria-describedby="problem_description-help problem_description-error"></textarea>
+                <div class="field-meta"><small class="field-help" id="problem_description-help">توضیحات دقیق‌تر به بررسی اولیه درخواست کمک می‌کند.</small><small id="description-count">۰ نویسه</small></div>
+                <small class="field-error" id="problem_description-error"></small>
+              </div>
+            </fieldset>
+            <div class="delivery-notice">
+              <span class="notice-icon" aria-hidden="true">i</span>
+              <div><strong>ثبت آنلاین به معنی تحویل دستگاه نیست.</strong><p>پس از دریافت کد پیگیری، لازم است دستگاه را برای بررسی حضوری به مرکز خدمات تحویل دهید. تا زمان ثبت دریافت توسط کارشناس، وضعیت درخواست شما «ثبت‌شده» باقی می‌ماند.</p></div>
+            </div>
+            <button class="submit-button" id="submit-button" type="submit">
+              <span class="button-label">ثبت درخواست و دریافت کد پیگیری</span><span class="button-spinner" aria-hidden="true"></span><span class="button-arrow" aria-hidden="true">←</span>
+            </button>
+            <p class="privacy-note">با ثبت درخواست، اطلاعات واردشده برای پیگیری و رسیدگی به همین درخواست استفاده می‌شود.</p>
+          </form>
+        </div>
+        <aside class="side-panel">
+          <div class="side-panel-top"><span class="side-icon">01</span><span class="side-label">مراحل ثبت درخواست</span></div>
+          <ol class="steps-list">
+            <li class="active"><span class="step-marker">۱</span><div><strong>ثبت اطلاعات</strong><p>مشخصات تماس و دستگاه را وارد کنید.</p></div></li>
+            <li><span class="step-marker">۲</span><div><strong>دریافت کد پیگیری</strong><p>کد اختصاصی درخواست به شما نمایش داده می‌شود.</p></div></li>
+            <li><span class="step-marker">۳</span><div><strong>تحویل حضوری دستگاه</strong><p>دستگاه را به مرکز خدمات تحویل دهید.</p></div></li>
+            <li><span class="step-marker">۴</span><div><strong>بررسی و تعمیر</strong><p>پس از دریافت دستگاه، فرایند کارشناسی آغاز می‌شود.</p></div></li>
+          </ol>
+          <div class="side-help"><span>?</span><div><strong>قبل از ثبت</strong><p>نوع و مدل دستگاه را با دقت وارد کنید. شماره سریال در صورت وجود به شناسایی دقیق‌تر دستگاه کمک می‌کند.</p></div></div>
+        </aside>
+      </section>
+      <section id="success-panel" class="success-card" aria-labelledby="success-title" hidden tabindex="-1">
+        <div class="success-mark" aria-hidden="true">✓</div><span class="eyebrow">درخواست شما ثبت شد</span>
+        <h2 id="success-title">ثبت درخواست با موفقیت انجام شد.</h2>
+        <p id="response-message" class="success-lead">اطلاعات درخواست شما ثبت شده است. کد زیر را برای پیگیری نزد خود نگه دارید.</p>
+        <div class="tracking-box"><span>کد پیگیری شما</span><strong id="tracking-code" dir="ltr">—</strong><button id="copy-tracking" class="copy-button" type="button">کپی کد</button></div>
+        <div class="success-details">
+          <div><span>وضعیت اولیه</span><strong class="registered-status"><i></i><span id="request-status">REGISTERED</span></strong></div>
+          <div><span>زمان ثبت درخواست</span><strong id="created-at">—</strong></div>
+        </div>
+        <div class="delivery-notice success-notice"><span class="notice-icon">i</span><div><strong>مرحله بعد: تحویل حضوری دستگاه</strong><p>ثبت آنلاین به معنی دریافت فیزیکی دستگاه نیست. با همراه داشتن دستگاه و کد پیگیری به مرکز خدمات مراجعه کنید. تا زمان تحویل و ثبت آن توسط کارشناس، وضعیت درخواست «ثبت‌شده» باقی می‌ماند.</p></div></div>
+        <button id="new-request" class="secondary-button" type="button">ثبت درخواست جدید</button>
+      </section>
+    </main>
+    <footer><span>© GaranTech</span><span>سامانه مدیریت درخواست‌های تعمیر و گارانتی</span></footer>
+  </div>
+</body>
+</html>
