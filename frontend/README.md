@@ -41,25 +41,28 @@ The automated tests cover required fields, supported device types, Persian/Arabi
 
 Configuration is isolated in `src/config.js`:
 
-- `API_MODE = "mock"` keeps Mock Mode enabled by default.
-- `API_MODE = "real"` enables the real API adapter when integration is approved.
-- `API_BASE_URL` is configurable and currently defaults to `http://localhost:8067`.
+- `API_MODE = "real"` enables the real API adapter and is the current default.
+- Set `API_MODE = "mock"` to run the frontend against its mock adapter.
+- `API_BASE_URL` defaults to `http://localhost:8067`.
 - The request endpoint is `/api/v1/requests`.
+
+For real mode, start the backend on port 8067 and apply database migrations from the `backend` directory:
+
+```bash
+uv run alembic upgrade head
+uv run fastapi dev app/main.py --port 8067
+```
 
 The adapter sends the Feature 01 payload as JSON and expects HTTP 201 with `message`, `tracking_code`, `status`, and `created_at`. It handles 422 field validation errors, a cause-neutral 409 conflict, HTTP 500, other server errors, network failures, and malformed success responses.
 
-The API server must allow the frontend origin through CORS when the frontend and backend use different origins. Real API mode remains disabled until the backend endpoint and CORS configuration are ready.
+The API server must allow the frontend origin through CORS when the frontend and backend use different origins.
 
-## Manual browser verification
+## Verification status
 
-The static server successfully served the page and its JavaScript/CSS assets. Interactive browser checks are still pending:
-
-- Valid mobile and laptop submissions
-- Required-field validation
-- Server-side errors on optional `brand` and `serial_number`
-- Loading state and duplicate-submission prevention
-- Success panel and new-request reset
-- Error states for 422, 409, 500, and network failure
+- Automated frontend tests: 12 passed.
+- Automated backend tests: 90 passed.
+- Local browser-to-API E2E: a valid repair request was submitted successfully; the backend returned HTTP 201 and the UI displayed a tracking code with status `REGISTERED`.
+- The full manual browser matrix (all validation, loading, duplicate-submit, reset, and error-state combinations) has not been exhaustively verified.
 
 ## Scope
 
