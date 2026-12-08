@@ -1,0 +1,6 @@
+# Include application source files in GitHub language statistics.
+*.py linguist-detectable=true
+*.js linguist-detectable=true
+*.html linguist-detectable=true
+*.css linguist-detectable=true
+*.feature linguist-detectable=true
