@@ -1,0 +1,2 @@
+# Exclude Gherkin feature files from GitHub language statistics
+*.feature linguist-detectable=false
