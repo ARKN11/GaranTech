@@ -9,7 +9,7 @@ class DeviceInput(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     device_type: DeviceCategory
-    brand: str | None = None
+    brand: str | None = Field(default=None, max_length=100)
     model: str = Field(min_length=1, max_length=100)
     serial_number: str | None = Field(default=None, max_length=100)
 
